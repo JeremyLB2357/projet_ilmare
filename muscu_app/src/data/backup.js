@@ -1,0 +1,74 @@
+// Sauvegarde de la base : export vers un fichier JSON et import depuis ce fichier
+import { database } from './database.js'
+
+// Numéro du format de fichier : à augmenter si la structure des données change
+const backup_format_version = 1
+
+// Les 4 tables sauvegardées
+const table_names = ['muscle_groups', 'exercises', 'workout_sessions', 'exercise_sets']
+
+// Exporte toute la base et lance le téléchargement d'un fichier JSON
+export async function export_database() {
+  const backup = {
+    app: 'muscu_app',
+    format_version: backup_format_version,
+    exported_at: new Date().toISOString(),
+  }
+  for (const table_name of table_names) {
+    backup[table_name] = await database.table(table_name).toArray()
+  }
+
+  // On transforme l'objet en texte JSON (indenté pour rester lisible),
+  // puis on crée un lien de téléchargement temporaire et on « clique » dessus.
+  const json_text = JSON.stringify(backup, null, 2)
+  const blob = new Blob([json_text], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `muscu_app_${local_date_text()}.json`
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+// Lit un fichier JSON et remplace tout le contenu de la base.
+// Renvoie le nombre de séries importées, ou lève une erreur si le fichier n'est pas valide.
+export async function import_database(file) {
+  const json_text = await file.text()
+  let backup
+  try {
+    backup = JSON.parse(json_text)
+  } catch {
+    throw new Error("Ce fichier n'est pas un fichier JSON valide.")
+  }
+
+  // Vérifications avant de toucher à la base
+  if (backup?.app !== 'muscu_app') {
+    throw new Error("Ce fichier n'est pas une sauvegarde de muscu_app.")
+  }
+  if (backup.format_version > backup_format_version) {
+    throw new Error('Cette sauvegarde vient d’une version plus récente de l’application.')
+  }
+  for (const table_name of table_names) {
+    if (!Array.isArray(backup[table_name])) {
+      throw new Error(`La table « ${table_name} » est absente du fichier.`)
+    }
+  }
+
+  // Transaction : soit tout est remplacé, soit rien ne change en cas d'erreur
+  const tables = table_names.map((table_name) => database.table(table_name))
+  await database.transaction('rw', tables, async () => {
+    for (const table_name of table_names) {
+      await database.table(table_name).clear()
+      await database.table(table_name).bulkAdd(backup[table_name])
+    }
+  })
+  return backup.exercise_sets.length
+}
+
+// Date du jour au format 2026-12-09 (heure de l'appareil)
+function local_date_text() {
+  const today = new Date()
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  const day = String(today.getDate()).padStart(2, '0')
+  return `${today.getFullYear()}-${month}-${day}`
+}

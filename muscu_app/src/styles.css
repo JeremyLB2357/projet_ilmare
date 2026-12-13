@@ -1,0 +1,145 @@
+/* Styles de l'application : sombre, pensé d'abord pour le téléphone */
+:root {
+  --background: #1b1d23;
+  --surface: #262932;
+  --border: #383c48;
+  --text: #eceef3;
+  --muted: #9aa0ad;
+  --accent: #4f8cff;
+  --success: #3fb37f;
+  --danger: #e05d5d;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--background);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, h4 { margin: 0 0 12px; }
+h4 { color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+small { color: var(--muted); }
+
+.screen {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.screen_header { display: flex; align-items: center; gap: 12px; }
+.screen_header h2 { margin: 0; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+/* ----- Boutons ----- */
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--border);
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+button.primary { background: var(--accent); }
+button.danger { background: var(--danger); }
+.link_button { background: none; color: var(--accent); padding: 4px 0; }
+
+.big_button {
+  width: 100%;
+  padding: 16px;
+  font-size: 1.1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ----- Accueil ----- */
+.home_screen { padding-top: 48px; text-align: center; }
+.home_screen h1 { font-size: 2.4rem; margin: 0; }
+.subtitle { color: var(--muted); margin: 0 0 24px; }
+.home_buttons { display: flex; flex-direction: column; gap: 12px; }
+.hint { color: var(--muted); font-size: 0.9rem; margin: 4px 0; }
+
+/* ----- Listes et formulaires ----- */
+.item_list { list-style: none; padding: 0; margin: 0 0 16px; }
+.item_list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.form { display: flex; flex-direction: column; gap: 12px; }
+.form label, .label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 0.9rem; margin: 0; }
+input, select {
+  font: inherit;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+}
+fieldset { border: none; padding: 0; margin: 0; }
+legend { color: var(--muted); font-size: 0.9rem; margin-bottom: 6px; }
+.form_buttons { display: flex; gap: 8px; }
+
+.chip_row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--border);
+  border-radius: 999px;
+  padding: 8px 14px;
+  color: var(--text);
+}
+.chip.selected { background: var(--accent); }
+.chip input { margin: 0; }
+
+/* ----- Séance ----- */
+.exercise_list, .action_buttons { display: flex; flex-direction: column; gap: 10px; }
+.action_buttons { margin-top: 16px; }
+
+.counter { color: var(--muted); margin: -6px 0 12px; }
+.counter.done { color: var(--success); }
+
+.set_tables { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.set_table ol { margin: 0; padding-left: 20px; }
+.set_table li { padding: 2px 0; }
+
+.input_row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.input_row input { font-size: 1.3rem; text-align: center; }
+.rest_buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 8px; }
+.rest_buttons button { padding: 14px 0; font-size: 1.1rem; }
+
+/* ----- Minuteur ----- */
+.rest_timer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  padding: 10px 16px;
+}
+.rest_timer_value { font-size: 1.6rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+.rest_timer.large { flex-direction: column; padding: 24px; }
+.rest_timer.large .rest_timer_value { font-size: 4.5rem; }
+.rest_timer.over { border-color: var(--success); }
+.rest_timer.over .rest_timer_value { color: var(--success); }
+
+/* Corrections : les champs prennent toute la largeur de leur colonne,
+   et les cases à cocher restent à gauche de leur texte */
+input, select { width: 100%; min-width: 0; }
+.chip input { width: auto; }
+.form label.chip { flex-direction: row; color: var(--text); font-size: 1rem; }

@@ -1,0 +1,197 @@
+{
+  "projet": "Ilmarë",
+  "mis_a_jour_le": "2026-12-07",
+  "statuts_possibles": [
+    "à faire",
+    "en cours",
+    "terminé"
+  ],
+  "phases": [
+    {
+      "id": 0,
+      "titre": "Idées et nom du projet",
+      "statut": "terminé",
+      "taches": [
+        {
+          "id": "0.1",
+          "titre": "Choisir le nom",
+          "statut": "terminé"
+        },
+        {
+          "id": "0.2",
+          "titre": "Rassembler les idées dans idees.json",
+          "statut": "terminé"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "titre": "Cadrage",
+      "statut": "en cours",
+      "taches": [
+        {
+          "id": "1.1",
+          "titre": "Définir les priorités des modules",
+          "statut": "à faire"
+        },
+        {
+          "id": "1.2",
+          "titre": "Décrire ce que doit faire la première version du module musculation",
+          "statut": "terminé"
+        },
+        {
+          "id": "1.3",
+          "titre": "Regarder le dossier appli_muscu et décider quoi reprendre",
+          "statut": "en cours"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "titre": "Conception",
+      "statut": "à faire",
+      "taches": [
+        {
+          "id": "2.1",
+          "titre": "Choisir l'architecture (application sur ordinateur et téléphone, serveur, hébergement)",
+          "statut": "à faire"
+        },
+        {
+          "id": "2.2",
+          "titre": "Définir le stockage local et la méthode de synchronisation",
+          "statut": "à faire"
+        },
+        {
+          "id": "2.3",
+          "titre": "Concevoir le modèle de données de la musculation",
+          "statut": "à faire"
+        },
+        {
+          "id": "2.4",
+          "titre": "Dessiner les écrans principaux",
+          "statut": "à faire"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "titre": "Mise en place et bases de l'apprentissage",
+      "statut": "en cours",
+      "taches": [
+        {
+          "id": "3.1",
+          "titre": "Installer les outils (JDK, serveur Jakarta EE, Node.js, Git)",
+          "statut": "en cours"
+        },
+        {
+          "id": "3.2",
+          "titre": "Créer un premier service Java EE",
+          "statut": "à faire"
+        },
+        {
+          "id": "3.3",
+          "titre": "Créer un premier écran React qui appelle ce service",
+          "statut": "à faire"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "titre": "Module musculation, première version",
+      "statut": "à faire",
+      "taches": [
+        {
+          "id": "4.1",
+          "titre": "Saisir et consulter des entraînements avec stockage local",
+          "statut": "à faire"
+        },
+        {
+          "id": "4.2",
+          "titre": "Installer l'application sur le téléphone et l'utiliser hors ligne",
+          "statut": "à faire"
+        },
+        {
+          "id": "4.3",
+          "titre": "Synchroniser entre le téléphone et l'ordinateur",
+          "statut": "à faire"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "titre": "Connexion de Claude",
+      "statut": "à faire",
+      "taches": [
+        {
+          "id": "5.1",
+          "titre": "Créer un serveur MCP pour lire les données",
+          "statut": "à faire"
+        },
+        {
+          "id": "5.2",
+          "titre": "Autoriser l'écriture des données",
+          "statut": "à faire"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "titre": "Modules suivants (ordre à définir)",
+      "statut": "à faire",
+      "taches": [
+        {
+          "id": "6.1",
+          "titre": "Dépenses et analyse bancaire",
+          "statut": "à faire"
+        },
+        {
+          "id": "6.2",
+          "titre": "Planification de projets et Google Agenda",
+          "statut": "à faire"
+        },
+        {
+          "id": "6.3",
+          "titre": "Tournois Magic: The Gathering",
+          "statut": "à faire"
+        },
+        {
+          "id": "6.4",
+          "titre": "Assistant World of Warcraft",
+          "statut": "à faire"
+        }
+      ]
+    }
+  ],
+  "echeances": [
+    {
+      "titre": "Module musculation terminé",
+      "date": "2026-12-13"
+    },
+    {
+      "titre": "Tous les modules terminés",
+      "date": "2027-01-31"
+    }
+  ],
+  "cette_semaine": [
+    {
+      "date": "2026-12-07",
+      "creneau": "20:00-22:00",
+      "objectif": "Cadrage de la musculation et examen d'appli_muscu"
+    },
+    {
+      "date": "2026-12-10",
+      "creneau": "20:00-22:00",
+      "objectif": "Conception et installation des outils"
+    },
+    {
+      "date": "2026-12-12",
+      "creneau": "14:00-18:00",
+      "objectif": "Saisie et consultation des entraînements"
+    },
+    {
+      "date": "2026-12-13",
+      "creneau": "09:00-12:00 et 14:00-18:00",
+      "objectif": "Application sur le téléphone et synchronisation"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "projet": {
+    "nom": "Ilmarë",
+    "identifiant": "ilmare",
+    "description": "Assistant personnel : une application utilisable sur ordinateur et sur téléphone",
+    "origine_du_nom": "La suivante de Varda dans l'œuvre de Tolkien",
+    "prononciation": "IL-ma-rè"
+  },
+  "objectifs": [
+    "Disposer d'une application qui s'ouvre sur ordinateur et sur téléphone",
+    "Apprendre Java EE et React en la construisant"
+  ],
+  "exigences": [
+    "Les données sont enregistrées localement sur l'appareil",
+    "Une synchronisation entre appareils est possible",
+    "Claude peut se connecter à l'application pour lire et écrire des données"
+  ],
+  "technologies": {
+    "back": "Java EE",
+    "front": "JavaScript avec React"
+  },
+  "idees": [
+    {
+      "id": 1,
+      "titre": "Dépenses et analyse bancaire",
+      "description": "Suivre les dépenses et analyser les données bancaires",
+      "categorie": "finances",
+      "priorite": "à définir",
+      "statut": "idée"
+    },
+    {
+      "id": 2,
+      "titre": "Entraînements de musculation",
+      "description": "Suivre les entraînements de musculation",
+      "categorie": "sport",
+      "priorite": "à définir",
+      "statut": "idée"
+    },
+    {
+      "id": 3,
+      "titre": "Planification de projets",
+      "description": "Outils de planification de projets, connectés à Google Agenda",
+      "categorie": "organisation",
+      "priorite": "à définir",
+      "statut": "idée"
+    },
+    {
+      "id": 4,
+      "titre": "Tournois Magic: The Gathering",
+      "description": "Suivre et analyser les résultats de tournois",
+      "categorie": "loisirs",
+      "priorite": "à définir",
+      "statut": "idée"
+    },
+    {
+      "id": 5,
+      "titre": "Assistant World of Warcraft",
+      "description": "Aide pour l'hôtel des ventes, l'artisanat des métiers, etc.",
+      "categorie": "loisirs",
+      "priorite": "à définir",
+      "statut": "idée"
+    }
+  ]
+}
