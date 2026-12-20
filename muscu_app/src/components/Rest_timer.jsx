@@ -1,4 +1,5 @@
-// Minuteur de repos : affiche le temps restant et prévient à la fin
+// Minuteur de repos : affiche le temps restant et prévient à la fin.
+// Une fois à 0, il continue en négatif pour montrer le dépassement du repos.
 import { useState, useEffect, useRef } from 'react'
 import { get_timer_alert } from '../data/preferences.js'
 import { format_duration } from '../data/format.js'
@@ -16,7 +17,7 @@ export default function Rest_timer({ end_time, audio_context, large }) {
     function tick() {
       const seconds_left = compute_remaining(end_time)
       set_remaining(seconds_left)
-      if (seconds_left === 0 && alerted_for_ref.current !== end_time) {
+      if (seconds_left <= 0 && alerted_for_ref.current !== end_time) {
         alerted_for_ref.current = end_time
         play_alert(audio_context)
       }
@@ -26,19 +27,27 @@ export default function Rest_timer({ end_time, audio_context, large }) {
     return () => clearInterval(interval_id)
   }, [end_time, audio_context])
 
-  const is_over = remaining === 0
-  const class_name = ['rest_timer', large && 'large', is_over && 'over'].filter(Boolean).join(' ')
+  const is_over = remaining <= 0
+  // Dépassement : temps négatif, affiché en orange (classe « overtime »)
+  const is_overtime = remaining < 0
+  const class_name = ['rest_timer', large && 'large', is_over && 'over', is_overtime && 'overtime']
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <div className={class_name}>
       <span className="rest_timer_label">{is_over ? 'Repos terminé' : 'Repos'}</span>
-      <span className="rest_timer_value">{format_duration(remaining)}</span>
+      <span className="rest_timer_value">
+        {is_overtime ? `-${format_duration(-remaining)}` : format_duration(remaining)}
+      </span>
     </div>
   )
 }
 
+// Secondes restantes, négatives une fois le repos dépassé
+// (Math.ceil donne 0 pendant la première seconde de dépassement, puis -1, -2...)
 function compute_remaining(end_time) {
-  return Math.max(0, Math.ceil((end_time - Date.now()) / 1000))
+  return Math.ceil((end_time - Date.now()) / 1000) || 0
 }
 
 // Alerte de fin selon le réglage choisi dans le paramétrage

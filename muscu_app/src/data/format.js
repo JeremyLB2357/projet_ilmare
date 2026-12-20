@@ -20,3 +20,13 @@ export function format_date(iso_date) {
     month: 'long',
   })
 }
+
+// 2350 -> « 2 350 kg » (séparateur de milliers à la française)
+export function format_volume(volume) {
+  return `${Math.round(volume).toLocaleString('fr-FR')} kg`
+}
+
+// Date ISO -> « 09/12/2026 »
+export function format_short_date(iso_date) {
+  return new Date(iso_date).toLocaleDateString('fr-FR')
+}

@@ -2,15 +2,17 @@
 //   1. choisir le groupe musculaire et l'exercice
 //   2. saisir une série (répétitions + poids)
 //   3. choisir le temps de repos : la série est enregistrée et le minuteur démarre
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { database } from '../data/database.js'
 import {
   start_workout_session,
+  get_today_session,
   end_workout_session,
   add_exercise_set,
   get_sets_for,
   get_previous_sets,
+  compare_set,
 } from '../data/queries.js'
 import { format_weight, format_duration, format_date } from '../data/format.js'
 import Rest_timer from '../components/Rest_timer.jsx'
@@ -29,6 +31,14 @@ export default function Session_screen({ on_finish }) {
   const [rest_end_time, set_rest_end_time] = useState(null)
   // Contexte audio créé au moment d'un clic (les navigateurs l'exigent pour jouer un son)
   const audio_context_ref = useRef(null)
+
+  // À l'ouverture de l'écran : s'il existe déjà une séance aujourd'hui, on la reprend
+  // (une seule séance par jour). Le tableau vide [] fait que ce code ne s'exécute qu'une fois.
+  useEffect(() => {
+    get_today_session().then((today_session) => {
+      if (today_session) set_workout_session_id(today_session.id)
+    })
+  }, [])
 
   const muscle_groups = useLiveQuery(() => database.muscle_groups.orderBy('name').toArray(), [], [])
   const exercises = useLiveQuery(() => database.exercises.orderBy('name').toArray(), [], [])
@@ -85,7 +95,7 @@ export default function Session_screen({ on_finish }) {
     const sets_today = workout_session_id ? await get_sets_for(workout_session_id, exercise.id) : []
     const { sets: previous_sets } = await get_previous_sets(exercise.id, workout_session_id)
     const last_set = sets_today.at(-1) ?? previous_sets[0]
-    set_repetitions(last_set ? String(last_set.repetitions) : '')
+    set_repetitions(last_set ? String(last_set.repetitions) : '10')
     set_weight(last_set ? String(last_set.weight).replace('.', ',') : '')
     set_step('enter')
   }
@@ -99,11 +109,12 @@ export default function Session_screen({ on_finish }) {
     if (!is_set_valid) return
     prepare_audio()
     // Création de la séance au premier enregistrement
-    let session_id = workout_session_id
+    // (on revérifie la séance du jour au cas où elle n'aurait pas encore été chargée)
+    let session_id = workout_session_id ?? (await get_today_session())?.id
     if (!session_id) {
       session_id = await start_workout_session()
-      set_workout_session_id(session_id)
     }
+    set_workout_session_id(session_id)
     await add_exercise_set({
       workout_session_id: session_id,
       exercise_id: selected_exercise.id,
@@ -113,6 +124,12 @@ export default function Session_screen({ on_finish }) {
     })
     set_rest_end_time(Date.now() + rest_time * 1000)
     set_step('rest')
+  }
+
+  // Quitte le repos : le minuteur s'arrête et disparaît, puis on passe à l'étape demandée
+  function leave_rest(next_step) {
+    set_rest_end_time(null)
+    set_step(next_step)
   }
 
   function prepare_audio() {
@@ -138,12 +155,12 @@ export default function Session_screen({ on_finish }) {
         <h2>Séance</h2>
       </header>
 
-      {/* Le minuteur reste visible même si on repasse à la saisie */}
-      {rest_end_time && (
+      {/* Le minuteur s'affiche pendant le repos, jusqu'à « Nouvelle série » ou « Nouvel exercice » */}
+      {rest_end_time && step === 'rest' && (
         <Rest_timer
           end_time={rest_end_time}
           audio_context={audio_context_ref.current}
-          large={step === 'rest'}
+          large
         />
       )}
 
@@ -197,7 +214,12 @@ export default function Session_screen({ on_finish }) {
               sets={previous.sets}
               empty_text="Pas encore fait"
             />
-            <Set_table title="Aujourd'hui" sets={current_sets} empty_text="Aucune série" />
+            <Set_table
+              title="Aujourd'hui"
+              sets={current_sets}
+              empty_text="Aucune série"
+              previous_sets={previous.sets}
+            />
           </div>
 
           {step === 'enter' && (
@@ -241,10 +263,10 @@ export default function Session_screen({ on_finish }) {
 
           {step === 'rest' && (
             <div className="action_buttons">
-              <button className="big_button primary" onClick={() => set_step('enter')}>
+              <button className="big_button primary" onClick={() => leave_rest('enter')}>
                 Nouvelle série
               </button>
-              <button className="big_button" onClick={() => set_step('choose')}>
+              <button className="big_button" onClick={() => leave_rest('choose')}>
                 Nouvel exercice
               </button>
               <button className="big_button danger" onClick={finish_session}>
@@ -262,8 +284,10 @@ export default function Session_screen({ on_finish }) {
   )
 }
 
-// Petit tableau qui liste des séries : « 1. 10 × 40 kg »
-function Set_table({ title, sets, empty_text }) {
+// Petit tableau qui liste des séries : « 1. 10 × 40 kg ».
+// Si previous_sets est fourni, chaque série est colorée selon la comparaison
+// avec la série de même position de la séance précédente (vert / rouge).
+function Set_table({ title, sets, empty_text, previous_sets }) {
   return (
     <div className="set_table">
       <h4>{title}</h4>
@@ -271,8 +295,11 @@ function Set_table({ title, sets, empty_text }) {
         <p className="hint">{empty_text}</p>
       ) : (
         <ol>
-          {sets.map((exercise_set) => (
-            <li key={exercise_set.id}>
+          {sets.map((exercise_set, index) => (
+            <li
+              key={exercise_set.id}
+              className={previous_sets ? compare_set(exercise_set, previous_sets[index]) ?? '' : ''}
+            >
               {exercise_set.repetitions} × {format_weight(exercise_set.weight)}
             </li>
           ))}

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import Home_screen from './screens/Home_screen.jsx'
 import Session_screen from './screens/Session_screen.jsx'
 import Settings_screen from './screens/Settings_screen.jsx'
+import History_screen from './screens/History_screen.jsx'
 
 export default function App() {
   // « useState » garde une valeur en mémoire entre deux affichages.
@@ -15,6 +16,9 @@ export default function App() {
 
   if (current_screen === 'session') {
     return <Session_screen on_finish={go_home} />
+  }
+  if (current_screen === 'history') {
+    return <History_screen on_back={go_home} />
   }
   if (current_screen === 'settings') {
     return <Settings_screen on_back={go_home} />
