@@ -1,4 +1,6 @@
-// Page d'accueil d'Ilmarë : un grand bouton par module
+// Page d'accueil d'Ilmarë : un grand bouton par module, puis la sauvegarde
+import Backup_block from './Backup_block.jsx'
+
 export default function Home_screen({ modules, on_open_module }) {
   return (
     <main className="screen home_screen">
@@ -17,6 +19,8 @@ export default function Home_screen({ modules, on_open_module }) {
           </button>
         ))}
       </div>
+
+      <Backup_block />
     </main>
   )
 }

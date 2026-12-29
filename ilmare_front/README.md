@@ -8,6 +8,12 @@ la musculation. Les données restent dans le navigateur (IndexedDB) : l'applicat
 L'application s'ouvre sur l'accueil d'Ilmarë, qui liste les modules. Le menu en bas
 de l'écran permet de changer de module ; il est masqué pendant une séance.
 
+## Sauvegarde
+
+Sur l'accueil, « Exporter » enregistre les données de tous les modules dans un fichier
+`ilmare_AAAA-MM-JJ.json`, et « Importer » les remplace par celles d'un fichier. Un
+fichier exporté avant l'ajout d'un module ne touche pas aux données de ce module.
+
 ## Module musculation
 
 - **Accueil** : nouvelle séance (ou « Continuer la séance du jour » s'il y en a
@@ -27,13 +33,10 @@ de l'écran permet de changer de module ; il est masqué pendant une séance.
     flèches ↑ ↓ =), lignes dépliables et bouton « Afficher tout ».
 - **Paramétrage** : création et modification des groupes et des exercices
   (blocs repliables), alerte de fin du minuteur (vibration, son, les deux ou
-  rien), sauvegarde.
+  rien).
 - **Exercices par défaut** : un bouton du paramétrage (et de l'accueil tant qu'il n'y a
   aucun exercice) ajoute une liste d'exercices courants, sans doublon. La liste se
   modifie dans `src/modules/workout/data/default_exercises.js`.
-- **Sauvegarde** : export de toute la base dans un fichier
-  `ilmare_AAAA-MM-JJ.json` et import de ce fichier (l'import remplace toutes
-  les données actuelles).
 
 ## Module Magic
 
@@ -115,6 +118,7 @@ src/shared/                   commun à tous les modules
   components/
     Home_screen.jsx           accueil d'Ilmarë
     App_menu.jsx              menu en bas de l'écran
+    Backup_block.jsx          bloc « Sauvegarde » de l'accueil
     Screen_header.jsx         en-tête d'un écran (retour + titre)
   data/
     database.js               structure de la base (toutes les tables)

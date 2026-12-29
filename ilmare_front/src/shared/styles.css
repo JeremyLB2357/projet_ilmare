@@ -244,6 +244,9 @@ li.worse { color: var(--danger); }
 /* Le menu recouvre le bas de la page : on ajoute la même hauteur sous l'écran */
 .screen:has(+ .app_menu) { padding-bottom: 88px; }
 
+/* ----- Sauvegarde, sur l'accueil ----- */
+.backup_block { text-align: left; margin-top: 16px; }
+
 /* ----- Module Magic ----- */
 textarea { resize: vertical; }
 input:disabled, select:disabled { opacity: 0.4; }

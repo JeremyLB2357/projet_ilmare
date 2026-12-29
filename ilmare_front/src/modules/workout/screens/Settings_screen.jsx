@@ -1,5 +1,5 @@
 // Écran de paramétrage : groupes musculaires, exercices et alerte du minuteur
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import { use_live_data } from '../../../shared/data/use_live_data.js'
 import { find_selected_id } from '../../../shared/data/temp_id.js'
 import Screen_header from '../../../shared/components/Screen_header.jsx'
@@ -12,8 +12,7 @@ import {
   add_default_exercises,
 } from '../data/queries.js'
 import { timer_alert_options, get_timer_alert, set_timer_alert } from '../data/preferences.js'
-import { format_duration, format_count, week_days } from '../../../shared/data/format.js'
-import { export_database, import_database } from '../../../shared/data/backup.js'
+import { format_duration, week_days } from '../../../shared/data/format.js'
 
 // Valeurs d'un formulaire vide
 const empty_group = { name: '', preferred_day: '' }
@@ -50,9 +49,7 @@ export default function Settings_screen({ on_back }) {
     }
   }
 
-  // Sélecteur de fichier caché, ouvert par le bouton « Importer »
-  const import_input_ref = useRef(null)
-  const [backup_message, set_backup_message] = useState('')
+  // Message affiché après l'ajout des exercices par défaut
   const [defaults_message, set_defaults_message] = useState('')
 
   // ---------- Groupes ----------
@@ -109,26 +106,6 @@ export default function Settings_screen({ on_back }) {
       ? exercise_form.rest_times.filter((value) => value !== rest_time)
       : [...exercise_form.rest_times, rest_time].sort((a, b) => a - b)
     set_exercise_form({ ...exercise_form, rest_times })
-  }
-
-  // ---------- Sauvegarde ----------
-
-  async function handle_import(event) {
-    const file = event.target.files[0]
-    event.target.value = '' // permet de réimporter le même fichier plus tard
-    if (!file) return
-    const confirmed = window.confirm(
-      "L'import va remplacer toutes les données actuelles par celles du fichier. Continuer ?",
-    )
-    if (!confirmed) return
-    try {
-      const { set_count, tournament_count } = await import_database(file)
-      set_backup_message(
-        `Import terminé : ${format_count(set_count, 'série')} et ${format_count(tournament_count, 'tournoi')}.`,
-      )
-    } catch (error) {
-      set_backup_message(`Import impossible : ${error.message}`)
-    }
   }
 
   function group_name(muscle_group_id) {
@@ -341,25 +318,6 @@ export default function Settings_screen({ on_back }) {
         <button onClick={handle_add_defaults}>Ajouter les exercices par défaut</button>
         <p className="hint">
           {defaults_message || 'Ajoute une liste d’exercices courants, sans modifier les tiens.'}
-        </p>
-      </section>
-
-      {/* ----- Sauvegarde ----- */}
-      <section className="card">
-        <h3>Sauvegarde</h3>
-        <div className="form_buttons">
-          <button onClick={export_database}>Exporter</button>
-          <button onClick={() => import_input_ref.current.click()}>Importer</button>
-        </div>
-        <input
-          ref={import_input_ref}
-          type="file"
-          accept=".json,application/json"
-          onChange={handle_import}
-          hidden
-        />
-        <p className="hint">
-          {backup_message || 'La sauvegarde contient toutes les données d’Ilmarë, Magic compris.'}
         </p>
       </section>
 
