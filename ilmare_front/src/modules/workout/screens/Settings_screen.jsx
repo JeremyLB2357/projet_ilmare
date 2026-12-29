@@ -1,13 +1,15 @@
 // Écran de paramétrage : groupes musculaires, exercices et alerte du minuteur
 import { useState, useRef } from 'react'
 import { use_live_data } from '../../../shared/data/use_live_data.js'
+import { find_selected_id } from '../../../shared/data/temp_id.js'
 import Screen_header from '../../../shared/components/Screen_header.jsx'
-import { default_rest_times, available_rest_times } from '../data/constants.js'
+import { default_rest_times, default_min_sets, available_rest_times } from '../data/constants.js'
 import {
   get_muscle_groups,
   get_exercises,
   save_muscle_group,
   save_exercise,
+  add_default_exercises,
 } from '../data/queries.js'
 import { timer_alert_options, get_timer_alert, set_timer_alert } from '../data/preferences.js'
 import { format_duration, week_days } from '../../../shared/data/format.js'
@@ -18,7 +20,7 @@ const empty_group = { name: '', preferred_day: '' }
 const empty_exercise = {
   name: '',
   muscle_group_id: '',
-  min_sets: 3,
+  min_sets: default_min_sets,
   rest_times: default_rest_times,
 }
 
@@ -51,6 +53,7 @@ export default function Settings_screen({ on_back }) {
   // Sélecteur de fichier caché, ouvert par le bouton « Importer »
   const import_input_ref = useRef(null)
   const [backup_message, set_backup_message] = useState('')
+  const [defaults_message, set_defaults_message] = useState('')
 
   // ---------- Groupes ----------
 
@@ -83,12 +86,21 @@ export default function Settings_screen({ on_back }) {
     await save_exercise({
       ...exercise_form,
       name,
-      muscle_group_id: Number(exercise_form.muscle_group_id),
       min_sets: Math.max(1, Number(exercise_form.min_sets) || 1),
       // au moins un temps de repos : sinon on remet ceux par défaut
       rest_times: exercise_form.rest_times.length ? exercise_form.rest_times : default_rest_times,
     })
     set_exercise_form(empty_exercise)
+  }
+
+  // Ajoute la liste par défaut, puis indique combien d'exercices ont été ajoutés
+  async function handle_add_defaults() {
+    const added_count = await add_default_exercises()
+    set_defaults_message(
+      added_count === 0
+        ? 'Tous les exercices par défaut sont déjà présents.'
+        : `Exercices ajoutés : ${added_count}.`,
+    )
   }
 
   // Coche ou décoche un temps de repos, en gardant la liste triée
@@ -264,7 +276,10 @@ export default function Settings_screen({ on_back }) {
                   <select
                     value={exercise_form.muscle_group_id}
                     onChange={(event) =>
-                      set_exercise_form({ ...exercise_form, muscle_group_id: event.target.value })
+                      set_exercise_form({
+                        ...exercise_form,
+                        muscle_group_id: find_selected_id(muscle_groups, event.target.value) ?? '',
+                      })
                     }
                   >
                     <option value="">Choisir…</option>
@@ -316,6 +331,15 @@ export default function Settings_screen({ on_back }) {
             )}
           </>
         )}
+      </section>
+
+      {/* ----- Exercices par défaut ----- */}
+      <section className="card">
+        <h3>Exercices par défaut</h3>
+        <button onClick={handle_add_defaults}>Ajouter les exercices par défaut</button>
+        <p className="hint">
+          {defaults_message || 'Ajoute une liste d’exercices courants, sans modifier les tiens.'}
+        </p>
       </section>
 
       {/* ----- Sauvegarde ----- */}

@@ -1,9 +1,12 @@
 // Sauvegarde de la base : export vers un fichier JSON et import depuis ce fichier
 import { database } from './database.js'
 
-// Marque écrite dans chaque fichier pour reconnaître nos sauvegardes.
-// Elle garde l'ancien nom de l'application : les anciens fichiers restent importables.
-const backup_app_name = 'muscu_app'
+// Marque écrite dans chaque fichier pour reconnaître nos sauvegardes
+const backup_app_name = 'ilmare'
+
+// Marque des sauvegardes d'avant les identifiants temporaires (id 1, 2, 3...).
+// Elles ne sont plus importables : ces id seraient pris pour ceux du PC.
+const old_backup_app_name = 'muscu_app'
 
 // Numéro du format de fichier : à augmenter si la structure des données change
 const backup_format_version = 1
@@ -29,7 +32,7 @@ export async function export_database() {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `muscu_app_${local_date_text()}.json`
+  link.download = `ilmare_${local_date_text()}.json`
   link.click()
   URL.revokeObjectURL(url)
 }
@@ -46,6 +49,9 @@ export async function import_database(file) {
   }
 
   // Vérifications avant de toucher à la base
+  if (backup?.app === old_backup_app_name) {
+    throw new Error("Cette sauvegarde vient d'une ancienne version et n'est plus compatible.")
+  }
   if (backup?.app !== backup_app_name) {
     throw new Error("Ce fichier n'est pas une sauvegarde d'Ilmarë.")
   }

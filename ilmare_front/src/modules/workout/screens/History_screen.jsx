@@ -3,6 +3,7 @@
 //   - « Exercices » : progression d'un exercice séance après séance
 import { useState, Fragment } from 'react'
 import { use_live_data } from '../../../shared/data/use_live_data.js'
+import { find_selected_id } from '../../../shared/data/temp_id.js'
 import Screen_header from '../../../shared/components/Screen_header.jsx'
 import {
   get_muscle_groups,
@@ -197,7 +198,7 @@ function Exercise_progress() {
       <select
         value={exercise_id ?? ''}
         onChange={(event) => {
-          set_chosen_exercise_id(Number(event.target.value))
+          set_chosen_exercise_id(find_selected_id(exercises, event.target.value))
           set_expanded_ids(new Set()) // on replie tout en changeant d'exercice
         }}
       >

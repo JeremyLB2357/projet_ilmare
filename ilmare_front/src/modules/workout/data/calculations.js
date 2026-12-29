@@ -1,6 +1,14 @@
 // Calculs sur les séries. Ces fonctions ne lisent pas la base : elles reçoivent
 // les séries en paramètre, et servent donc telles quelles sur téléphone et sur PC.
 
+// ---------- Ordre des séries ----------
+
+// Range les séries dans l'ordre de saisie : [...].sort(sort_by_creation).
+// Les dates sont au format ISO, qui se compare correctement comme du texte.
+export function sort_by_creation(a, b) {
+  return a.created_at.localeCompare(b.created_at)
+}
+
 // ---------- Comparaison avec la séance précédente ----------
 
 // Compare une série à celle de même position lors de la séance précédente :

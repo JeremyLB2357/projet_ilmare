@@ -5,7 +5,16 @@
 // Les fonctions sont « async » car la réponse n'est pas immédiate :
 // on les appelle avec « await ».
 import { database } from '../../../shared/data/database.js'
-import { compute_volume, find_best_set, compare_best_sets, compare_values } from './calculations.js'
+import { create_temp_id } from '../../../shared/data/temp_id.js'
+import { default_muscle_groups } from './default_exercises.js'
+import { default_rest_times, default_min_sets } from './constants.js'
+import {
+  compute_volume,
+  find_best_set,
+  compare_best_sets,
+  compare_values,
+  sort_by_creation,
+} from './calculations.js'
 
 // ---------- Groupes musculaires ----------
 
@@ -16,7 +25,8 @@ export async function get_muscle_groups() {
 
 // Crée un groupe s'il n'a pas d'id, sinon le met à jour
 export async function save_muscle_group(muscle_group) {
-  return database.muscle_groups.put(muscle_group)
+  // « ...muscle_group » recopie ses champs ; s'il a déjà un id, il remplace le nouveau
+  return database.muscle_groups.put({ id: create_temp_id(), ...muscle_group })
 }
 
 // ---------- Exercices ----------
@@ -30,15 +40,55 @@ export async function count_exercises() {
   return database.exercises.count()
 }
 
+// Crée un exercice s'il n'a pas d'id, sinon le met à jour
 export async function save_exercise(exercise) {
-  return database.exercises.put(exercise)
+  return database.exercises.put({ id: create_temp_id(), ...exercise })
+}
+
+// Ajoute les groupes et exercices par défaut qui manquent, et renvoie le nombre
+// d'exercices ajoutés. Ce qui existe déjà (même id ou même nom) n'est pas modifié.
+export async function add_default_exercises() {
+  // Transaction : soit tout est ajouté, soit rien ne change en cas d'erreur
+  return database.transaction('rw', database.muscle_groups, database.exercises, async () => {
+    const muscle_groups = await database.muscle_groups.toArray()
+    const exercises = await database.exercises.toArray()
+    let added_count = 0
+
+    for (const default_group of default_muscle_groups) {
+      let muscle_group = find_same_row(muscle_groups, default_group)
+      if (!muscle_group) {
+        muscle_group = { id: default_group.id, name: default_group.name, preferred_day: null }
+        await database.muscle_groups.add(muscle_group)
+      }
+      for (const default_exercise of default_group.exercises) {
+        if (find_same_row(exercises, default_exercise)) continue
+        await database.exercises.add({
+          id: default_exercise.id,
+          name: default_exercise.name,
+          muscle_group_id: muscle_group.id,
+          min_sets: default_min_sets,
+          rest_times: default_rest_times,
+        })
+        added_count++
+      }
+    }
+    return added_count
+  })
+}
+
+// Cherche une ligne de même id ou de même nom (sans tenir compte des majuscules)
+function find_same_row(rows, searched_row) {
+  const searched_name = searched_row.name.toLowerCase()
+  return rows.find(
+    (row) => row.id === searched_row.id || row.name.trim().toLowerCase() === searched_name,
+  )
 }
 
 // ---------- Séances ----------
 
 // Démarre une nouvelle séance datée de maintenant et renvoie son id
 export async function start_workout_session() {
-  return database.workout_sessions.add({ date: new Date().toISOString() })
+  return database.workout_sessions.add({ id: create_temp_id(), date: new Date().toISOString() })
 }
 
 // Renvoie la séance d'aujourd'hui (de minuit à minuit, heure de l'appareil),
@@ -68,7 +118,11 @@ export async function end_workout_session(workout_session_id) {
 // ---------- Séries ----------
 
 export async function add_exercise_set(exercise_set) {
-  return database.exercise_sets.add(exercise_set)
+  return database.exercise_sets.add({
+    id: create_temp_id(),
+    created_at: new Date().toISOString(),
+    ...exercise_set,
+  })
 }
 
 // Toutes les séries d'une séance, tous exercices confondus
@@ -81,7 +135,7 @@ export async function get_sets_for(workout_session_id, exercise_id) {
   return database.exercise_sets
     .where('[workout_session_id+exercise_id]')
     .equals([workout_session_id, exercise_id])
-    .sortBy('id')
+    .sortBy('created_at')
 }
 
 // Séries de la dernière séance précédente où cet exercice a été fait.
@@ -98,14 +152,14 @@ export async function get_previous_sets(exercise_id, current_workout_session_id)
   if (older_sets.length === 0) {
     return { workout_session: null, sets: [] }
   }
-  // L'id le plus grand correspond à la série saisie le plus récemment
+  // La date de création la plus grande correspond à la série saisie le plus récemment
   const last_set = older_sets.reduce((latest, exercise_set) =>
-    exercise_set.id > latest.id ? exercise_set : latest,
+    exercise_set.created_at > latest.created_at ? exercise_set : latest,
   )
   const workout_session = await database.workout_sessions.get(last_set.workout_session_id)
   const sets = older_sets
     .filter((exercise_set) => exercise_set.workout_session_id === last_set.workout_session_id)
-    .sort((a, b) => a.id - b.id)
+    .sort(sort_by_creation)
   return { workout_session, sets }
 }
 
@@ -128,7 +182,7 @@ export async function get_session_summaries() {
   return workout_sessions.map((workout_session) => {
     const sets = all_sets
       .filter((exercise_set) => exercise_set.workout_session_id === workout_session.id)
-      .sort((a, b) => a.id - b.id)
+      .sort(sort_by_creation)
     // Set = ensemble sans doublon (à ne pas confondre avec une série de musculation !)
     const exercise_ids = [...new Set(sets.map((exercise_set) => exercise_set.exercise_id))]
     const group_names = [
@@ -152,7 +206,7 @@ export async function get_session_summaries() {
 export async function get_session_detail(workout_session_id) {
   const [workout_session, sets, exercises] = await Promise.all([
     database.workout_sessions.get(workout_session_id),
-    database.exercise_sets.where('workout_session_id').equals(workout_session_id).sortBy('id'),
+    database.exercise_sets.where('workout_session_id').equals(workout_session_id).sortBy('created_at'),
     database.exercises.toArray(),
   ])
   const exercise_by_id = new Map(exercises.map((exercise) => [exercise.id, exercise]))
@@ -187,7 +241,7 @@ async function get_sets_before(exercise_id, workout_session) {
     .sort((a, b) => b.date.localeCompare(a.date))[0]
   return earlier_sets
     .filter((exercise_set) => exercise_set.workout_session_id === latest_session.id)
-    .sort((a, b) => a.id - b.id)
+    .sort(sort_by_creation)
 }
 
 // Progression d'un exercice : une ligne par séance, de la plus récente à la plus ancienne.
@@ -204,7 +258,7 @@ export async function get_exercise_progress(exercise_id) {
     .map((session_id) => {
       const session_sets = sets
         .filter((exercise_set) => exercise_set.workout_session_id === session_id)
-        .sort((a, b) => a.id - b.id)
+        .sort(sort_by_creation)
       return {
         sets: session_sets,
         workout_session: session_by_id.get(session_id),

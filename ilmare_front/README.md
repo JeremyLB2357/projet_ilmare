@@ -28,8 +28,11 @@ de l'écran permet de changer de module ; il est masqué pendant une séance.
 - **Paramétrage** : création et modification des groupes et des exercices
   (blocs repliables), alerte de fin du minuteur (vibration, son, les deux ou
   rien), sauvegarde.
+- **Exercices par défaut** : un bouton du paramétrage (et de l'accueil tant qu'il n'y a
+  aucun exercice) ajoute une liste d'exercices courants, sans doublon. La liste se
+  modifie dans `src/modules/workout/data/default_exercises.js`.
 - **Sauvegarde** : export de toute la base dans un fichier
-  `muscu_app_AAAA-MM-JJ.json` et import de ce fichier (l'import remplace toutes
+  `ilmare_AAAA-MM-JJ.json` et import de ce fichier (l'import remplace toutes
   les données actuelles).
 
 ## Lancer l'application sur le PC
@@ -51,8 +54,7 @@ Attention : les données sont liées au navigateur et à l'adresse
 données de navigation efface aussi la base : pense à exporter régulièrement.
 
 Pour consulter la base sans l'application : F12, onglet « Application »
-(Chrome / Edge) ou « Stockage » (Firefox), puis IndexedDB › muscu_app
-(ancien nom de l'application, gardé pour ne pas perdre les données).
+(Chrome / Edge) ou « Stockage » (Firefox), puis IndexedDB › ilmare.
 
 ## Déploiement (téléphone)
 
@@ -82,7 +84,11 @@ construite, avec le service worker (le mode `npm run dev` ne l'active pas).
 | `muscle_groups`    | `id`, `name`, `preferred_day` (0 = dimanche … 6 = samedi, ou `null`)   |
 | `exercises`        | `id`, `name`, `muscle_group_id`, `min_sets`, `rest_times` (secondes)   |
 | `workout_sessions` | `id`, `date` (format ISO)                                              |
-| `exercise_sets`    | `id`, `workout_session_id`, `exercise_id`, `repetitions`, `weight`, `rest_time` |
+| `exercise_sets`    | `id`, `workout_session_id`, `exercise_id`, `repetitions`, `weight`, `rest_time`, `created_at` |
+
+Chaque `id` est soit un texte (ligne créée sur cet appareil, identifiant temporaire),
+soit un nombre (ligne qui vient du PC, identifiant définitif). `created_at` donne
+l'ordre des séries.
 
 ## Organisation du code
 
@@ -97,6 +103,7 @@ src/shared/                   commun à tous les modules
     Screen_header.jsx         en-tête d'un écran (retour + titre)
   data/
     database.js               structure de la base (toutes les tables)
+    temp_id.js                création des identifiants temporaires
     use_live_data.js          lecture des données avec mise à jour automatique
     backup.js                 export et import JSON
     format.js                 affichage des poids, durées, volumes et dates
@@ -112,7 +119,8 @@ src/modules/
     data/
       queries.js              lecture et écriture des données
       calculations.js         calculs (volume, meilleure série, comparaisons)
-      constants.js            temps de repos proposés
+      constants.js            temps de repos et nombre de séries proposés
+      default_exercises.js    liste des exercices par défaut
       preferences.js          réglage de l'alerte du minuteur
 ```
 
