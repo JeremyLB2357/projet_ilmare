@@ -9,3 +9,7 @@ dist/
 # Back : fichiers compilés et aide générée par Spring
 target/
 HELP.md
+
+# Fichiers personnels : gardés sur le PC, jamais dans le dépôt public
+organisation.json
+contexte_ilmare.md
