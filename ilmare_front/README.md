@@ -23,7 +23,8 @@ fichier exporté avant l'ajout d'un module ne touche pas aux données de ce modu
   affichées pour comparaison ; validation avec un temps de repos qui lance le
   minuteur (il continue en négatif, en orange, une fois le repos dépassé).
   Une seule séance par jour. Toucher une série du jour permet de la modifier ou
-  de la supprimer, sans arrêter le minuteur.
+  de la supprimer, sans arrêter le minuteur. L'écran reste allumé tant que le
+  minuteur est affiché (5 minutes au plus après la fin du repos).
 - **Couleurs des séries** : chaque série est comparée à celle de même position
   lors de la séance précédente. Vert : poids et répétitions égaux ou supérieurs.
   Rouge : même poids, moins de répétitions.
@@ -125,6 +126,7 @@ src/shared/                   commun à tous les modules
     database.js               structure de la base (toutes les tables)
     temp_id.js                création des identifiants temporaires
     use_live_data.js          lecture des données avec mise à jour automatique
+    use_wake_lock.js          garde l'écran allumé
     backup.js                 export et import JSON
     format.js                 affichage des poids, durées, volumes et dates
     clipboard.js              copie d'un texte dans le presse-papiers
@@ -138,6 +140,8 @@ src/modules/
                               paramétrage)
     components/
       Rest_timer.jsx          minuteur de repos
+      Set_fields.jsx          champs répétitions et poids
+      Set_editor.jsx          modification ou suppression d'une série
     data/
       queries.js              lecture et écriture des données
       calculations.js         calculs (volume, meilleure série, comparaisons)

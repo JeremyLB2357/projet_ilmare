@@ -1,7 +1,10 @@
 // Minuteur de repos : affiche le temps restant et prévient à la fin.
 // Une fois à 0, il continue en négatif pour montrer le dépassement du repos.
+// Tant qu'il est affiché, l'écran du téléphone reste allumé (5 minutes de dépassement au plus).
 import { useState, useEffect, useRef } from 'react'
 import { get_timer_alert } from '../data/preferences.js'
+import { max_overtime_awake } from '../data/constants.js'
+import { use_wake_lock } from '../../../shared/data/use_wake_lock.js'
 import { format_duration } from '../../../shared/data/format.js'
 
 export default function Rest_timer({ end_time, audio_context, large }) {
@@ -26,6 +29,9 @@ export default function Rest_timer({ end_time, audio_context, large }) {
     const interval_id = setInterval(tick, 250)
     return () => clearInterval(interval_id)
   }, [end_time, audio_context])
+
+  // Garde l'écran allumé pendant le repos, puis pendant un dépassement limité
+  use_wake_lock(remaining > -max_overtime_awake)
 
   const is_over = remaining <= 0
   // Dépassement : temps négatif, affiché en orange (classe « overtime »)

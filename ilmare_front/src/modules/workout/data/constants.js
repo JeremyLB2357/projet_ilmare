@@ -8,3 +8,7 @@ export const available_rest_times = [30, 45, 60, 90, 120, 180]
 
 // Nombre de séries minimum proposé par défaut pour un nouvel exercice
 export const default_min_sets = 3
+
+// Durée maximum pendant laquelle l'écran reste allumé après la fin du repos (en secondes),
+// pour ne pas vider la batterie si on oublie le téléphone
+export const max_overtime_awake = 300
