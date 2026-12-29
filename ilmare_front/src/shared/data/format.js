@@ -33,3 +33,21 @@ export function format_short_date(iso_date) {
 
 // Jours de la semaine, dans l'ordre de JavaScript (0 = dimanche)
 export const week_days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi']
+
+// Date du jour au format « 2026-12-09 » (heure de l'appareil)
+export function get_today_text() {
+  const today = new Date()
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  const day = String(today.getDate()).padStart(2, '0')
+  return `${today.getFullYear()}-${month}-${day}`
+}
+
+// « 2026-12-09 » (date sans heure) -> « 09/12/2026 »
+export function format_day(day_text) {
+  return day_text.split('-').reverse().join('/')
+}
+
+// (2, 'victoire') -> « 2 victoires »
+export function format_count(count, word) {
+  return `${count} ${word}${count > 1 ? 's' : ''}`
+}

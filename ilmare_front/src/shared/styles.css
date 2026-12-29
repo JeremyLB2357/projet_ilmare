@@ -81,7 +81,7 @@ button.danger { background: var(--danger); }
 
 .form { display: flex; flex-direction: column; gap: 12px; }
 .form label, .label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 0.9rem; margin: 0; }
-input, select {
+input, select, textarea {
   font: inherit;
   color: var(--text);
   background: var(--background);
@@ -140,7 +140,7 @@ legend { color: var(--muted); font-size: 0.9rem; margin-bottom: 6px; }
 
 /* Corrections : les champs prennent toute la largeur de leur colonne,
    et les cases à cocher restent à gauche de leur texte */
-input, select { width: 100%; min-width: 0; }
+input, select, textarea { width: 100%; min-width: 0; }
 .chip input { width: auto; }
 .form label.chip { flex-direction: row; color: var(--text); font-size: 1rem; }
 
@@ -243,3 +243,18 @@ li.worse { color: var(--danger); }
 .menu_item.selected { background: var(--border); color: var(--text); }
 /* Le menu recouvre le bas de la page : on ajoute la même hauteur sous l'écran */
 .screen:has(+ .app_menu) { padding-bottom: 88px; }
+
+/* ----- Module Magic ----- */
+textarea { resize: vertical; }
+input:disabled, select:disabled { opacity: 0.4; }
+.score_buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.first_player_buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.phase_buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.info_line { display: block; }
+.score_buttons .chip, .first_player_buttons .chip, .phase_buttons .chip { justify-content: center; padding: 12px 0; }
+.tournament_info { margin: 0 0 8px; line-height: 1.6; }
+.round_result.win { color: var(--success); }
+.round_result.loss { color: var(--danger); }
+.round_result.draw { color: var(--muted); }
+/* pre-line : garde les retours à la ligne tapés dans la note */
+.round_note { white-space: pre-line; }

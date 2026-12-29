@@ -12,7 +12,7 @@ import {
   add_default_exercises,
 } from '../data/queries.js'
 import { timer_alert_options, get_timer_alert, set_timer_alert } from '../data/preferences.js'
-import { format_duration, week_days } from '../../../shared/data/format.js'
+import { format_duration, format_count, week_days } from '../../../shared/data/format.js'
 import { export_database, import_database } from '../../../shared/data/backup.js'
 
 // Valeurs d'un formulaire vide
@@ -122,8 +122,10 @@ export default function Settings_screen({ on_back }) {
     )
     if (!confirmed) return
     try {
-      const set_count = await import_database(file)
-      set_backup_message(`Import terminé : ${set_count} séries chargées.`)
+      const { set_count, tournament_count } = await import_database(file)
+      set_backup_message(
+        `Import terminé : ${format_count(set_count, 'série')} et ${format_count(tournament_count, 'tournoi')}.`,
+      )
     } catch (error) {
       set_backup_message(`Import impossible : ${error.message}`)
     }
@@ -356,7 +358,9 @@ export default function Settings_screen({ on_back }) {
           onChange={handle_import}
           hidden
         />
-        {backup_message && <p className="hint">{backup_message}</p>}
+        <p className="hint">
+          {backup_message || 'La sauvegarde contient toutes les données d’Ilmarë, Magic compris.'}
+        </p>
       </section>
 
       {/* ----- Minuteur ----- */}

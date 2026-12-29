@@ -35,6 +35,18 @@ de l'écran permet de changer de module ; il est masqué pendant une séance.
   `ilmare_AAAA-MM-JJ.json` et import de ce fichier (l'import remplace toutes
   les données actuelles).
 
+## Module Magic
+
+- **Tournois** : nom, date, format (Legacy ou Duel Commander) et deck joué.
+- **Rondes** : deck adverse, qui commence (facultatif), score au meilleur des 3 manches et
+  note. Le score « BYE » indique une ronde sans adversaire, comptée comme une victoire 2-0. Une ronde reste
+  modifiable.
+- **Phase finale** : quart, demi-finale et finale se saisissent comme une ronde, une seule
+  fois chacun, sans nul ni bye. Elle n'est pas comptée dans le bilan des rondes.
+- **Decks** : un nom inconnu est ajouté à la liste de son format et proposé ensuite.
+- **Copier le reporting** : copie le reporting en texte dans le presse-papiers, prêt à
+  coller dans un message.
+
 ## Lancer l'application sur le PC
 
 Il faut Node.js 20 ou plus (`node -v` pour vérifier).
@@ -85,6 +97,9 @@ construite, avec le service worker (le mode `npm run dev` ne l'active pas).
 | `exercises`        | `id`, `name`, `muscle_group_id`, `min_sets`, `rest_times` (secondes)   |
 | `workout_sessions` | `id`, `date` (format ISO)                                              |
 | `exercise_sets`    | `id`, `workout_session_id`, `exercise_id`, `repetitions`, `weight`, `rest_time`, `created_at` |
+| `decks`            | `id`, `name`, `format`                                                 |
+| `tournaments`      | `id`, `name`, `date` (AAAA-MM-JJ), `format`, `deck_id`, `created_at`   |
+| `rounds`           | `id`, `tournament_id`, `phase` (`swiss`, `quarterfinal`, `semifinal` ou `final`), `number` (`null` en phase finale), `opponent_deck_id`, `is_bye`, `is_first_player` (vrai, faux ou `null`), `games_won`, `games_lost`, `games_drawn`, `note` |
 
 Chaque `id` est soit un texte (ligne créée sur cet appareil, identifiant temporaire),
 soit un nombre (ligne qui vient du PC, identifiant définitif). `created_at` donne
@@ -107,6 +122,8 @@ src/shared/                   commun à tous les modules
     use_live_data.js          lecture des données avec mise à jour automatique
     backup.js                 export et import JSON
     format.js                 affichage des poids, durées, volumes et dates
+    clipboard.js              copie d'un texte dans le presse-papiers
+    share.js                  partage vers une autre application (pas encore utilisé)
   styles.css                  apparence
 src/modules/
   module_list.js              liste des modules affichés
@@ -122,6 +139,16 @@ src/modules/
       constants.js            temps de repos et nombre de séries proposés
       default_exercises.js    liste des exercices par défaut
       preferences.js          réglage de l'alerte du minuteur
+  magic/                      module Magic
+    Magic_module.jsx          choisit l'écran du module à afficher
+    screens/                  accueil, formulaire de tournoi, tournoi, ronde
+    components/
+      Deck_input.jsx          champ de saisie d'un deck, avec suggestions
+    data/
+      queries.js              lecture et écriture des données
+      calculations.js         résultat des rondes et bilan
+      report.js               texte du reporting
+      constants.js            formats et scores possibles
 ```
 
 Règle : un écran n'interroge jamais la base directement, il passe par le fichier
@@ -140,4 +167,4 @@ liste de `backup.js`.
 
 ## Prochaines étapes
 
-- Module Magic, puis serveur Spring Boot et échanges entre le téléphone et le PC.
+- Serveur Spring Boot et échanges entre le téléphone et le PC.

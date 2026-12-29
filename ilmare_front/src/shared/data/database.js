@@ -23,3 +23,18 @@ database.version(1).stores({
   // L'index composé permet de retrouver vite les séries d'un exercice dans une séance.
   exercise_sets: 'id, workout_session_id, exercise_id, [workout_session_id+exercise_id]',
 })
+
+// Version 2 : ajout du module Magic. On ne modifie jamais une version déjà publiée :
+// on en ajoute une, et Dexie met à jour la base des appareils sans toucher aux données.
+database.version(2).stores({
+  // ----- Module Magic -----
+  // deck : id, name, format
+  decks: 'id, format',
+  // tournoi : id, name, date (AAAA-MM-JJ), format, deck_id (deck joué), created_at
+  tournaments: 'id, date',
+  // ronde : id, tournament_id, phase (swiss, quarterfinal, semifinal ou final),
+  // number (null en phase finale), opponent_deck_id (null si bye), is_bye,
+  // is_first_player (vrai si je commence, null si non renseigné),
+  // games_won, games_lost, games_drawn, note
+  rounds: 'id, tournament_id',
+})

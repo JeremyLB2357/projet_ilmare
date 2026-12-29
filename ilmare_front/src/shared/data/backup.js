@@ -1,5 +1,6 @@
 // Sauvegarde de la base : export vers un fichier JSON et import depuis ce fichier
 import { database } from './database.js'
+import { get_today_text } from './format.js'
 
 // Marque écrite dans chaque fichier pour reconnaître nos sauvegardes
 const backup_app_name = 'ilmare'
@@ -9,10 +10,19 @@ const backup_app_name = 'ilmare'
 const old_backup_app_name = 'muscu_app'
 
 // Numéro du format de fichier : à augmenter si la structure des données change
-const backup_format_version = 1
+const backup_format_version = 2
 
-// Les tables sauvegardées (à compléter quand un module ajoute les siennes)
-const table_names = ['muscle_groups', 'exercises', 'workout_sessions', 'exercise_sets']
+// Les tables sauvegardées, avec le numéro de format qui les a ajoutées
+// (à compléter quand un module ajoute les siennes)
+const saved_tables = [
+  { name: 'muscle_groups', since_version: 1 },
+  { name: 'exercises', since_version: 1 },
+  { name: 'workout_sessions', since_version: 1 },
+  { name: 'exercise_sets', since_version: 1 },
+  { name: 'decks', since_version: 2 },
+  { name: 'tournaments', since_version: 2 },
+  { name: 'rounds', since_version: 2 },
+]
 
 // Exporte toute la base et lance le téléchargement d'un fichier JSON
 export async function export_database() {
@@ -21,8 +31,8 @@ export async function export_database() {
     format_version: backup_format_version,
     exported_at: new Date().toISOString(),
   }
-  for (const table_name of table_names) {
-    backup[table_name] = await database.table(table_name).toArray()
+  for (const { name } of saved_tables) {
+    backup[name] = await database.table(name).toArray()
   }
 
   // On transforme l'objet en texte JSON (indenté pour rester lisible),
@@ -32,13 +42,14 @@ export async function export_database() {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `ilmare_${local_date_text()}.json`
+  link.download = `ilmare_${get_today_text()}.json`
   link.click()
   URL.revokeObjectURL(url)
 }
 
-// Lit un fichier JSON et remplace tout le contenu de la base.
-// Renvoie le nombre de séries importées, ou lève une erreur si le fichier n'est pas valide.
+// Lit un fichier JSON et remplace le contenu de la base.
+// Un fichier plus ancien ne contient pas les tables ajoutées depuis : on n'y touche pas.
+// Renvoie un résumé de l'import, ou lève une erreur si le fichier n'est pas valide.
 export async function import_database(file) {
   const json_text = await file.text()
   let backup
@@ -58,6 +69,9 @@ export async function import_database(file) {
   if (backup.format_version > backup_format_version) {
     throw new Error('Cette sauvegarde vient d’une version plus récente de l’application.')
   }
+  const table_names = saved_tables
+    .filter((table) => table.since_version <= backup.format_version)
+    .map((table) => table.name)
   for (const table_name of table_names) {
     if (!Array.isArray(backup[table_name])) {
       throw new Error(`La table « ${table_name} » est absente du fichier.`)
@@ -72,13 +86,8 @@ export async function import_database(file) {
       await database.table(table_name).bulkAdd(backup[table_name])
     }
   })
-  return backup.exercise_sets.length
-}
-
-// Date du jour au format 2026-12-09 (heure de l'appareil)
-function local_date_text() {
-  const today = new Date()
-  const month = String(today.getMonth() + 1).padStart(2, '0')
-  const day = String(today.getDate()).padStart(2, '0')
-  return `${today.getFullYear()}-${month}-${day}`
+  return {
+    set_count: backup.exercise_sets.length,
+    tournament_count: backup.tournaments?.length ?? 0,
+  }
 }
