@@ -125,6 +125,16 @@ export async function add_exercise_set(exercise_set) {
   })
 }
 
+// Corrige les répétitions et le poids d'une série. Les autres champs (dont created_at,
+// qui donne l'ordre des séries, et rest_time) ne changent pas.
+export async function update_exercise_set(exercise_set_id, { repetitions, weight }) {
+  return database.exercise_sets.update(exercise_set_id, { repetitions, weight })
+}
+
+export async function delete_exercise_set(exercise_set_id) {
+  return database.exercise_sets.delete(exercise_set_id)
+}
+
 // Toutes les séries d'une séance, tous exercices confondus
 export async function get_session_sets(workout_session_id) {
   return database.exercise_sets.where('workout_session_id').equals(workout_session_id).toArray()

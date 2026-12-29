@@ -22,7 +22,8 @@ fichier exporté avant l'ajout d'un module ne touche pas aux données de ce modu
   de l'exercice ; saisie répétitions + poids ; séries de la séance précédente
   affichées pour comparaison ; validation avec un temps de repos qui lance le
   minuteur (il continue en négatif, en orange, une fois le repos dépassé).
-  Une seule séance par jour.
+  Une seule séance par jour. Toucher une série du jour permet de la modifier ou
+  de la supprimer, sans arrêter le minuteur.
 - **Couleurs des séries** : chaque série est comparée à celle de même position
   lors de la séance précédente. Vert : poids et répétitions égaux ou supérieurs.
   Rouge : même poids, moins de répétitions.

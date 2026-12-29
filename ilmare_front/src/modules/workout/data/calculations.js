@@ -9,6 +9,22 @@ export function sort_by_creation(a, b) {
   return a.created_at.localeCompare(b.created_at)
 }
 
+// ---------- Saisie d'une série ----------
+
+// Convertit les champs de saisie (du texte) en nombres : { repetitions, weight },
+// ou null si la saisie n'est pas valable. La virgule française est acceptée.
+export function read_set_fields(repetitions_text, weight_text) {
+  const repetitions = parseInt(repetitions_text, 10)
+  const weight = parseFloat(weight_text.replace(',', '.'))
+  if (repetitions > 0 && weight >= 0) return { repetitions, weight }
+  return null
+}
+
+// Fait l'inverse pour le poids : 42.5 devient « 42,5 », prêt à mettre dans le champ
+export function format_weight_field(weight) {
+  return String(weight).replace('.', ',')
+}
+
 // ---------- Comparaison avec la séance précédente ----------
 
 // Compare une série à celle de même position lors de la séance précédente :
