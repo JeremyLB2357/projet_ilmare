@@ -1,0 +1,11 @@
+# Réglages d'IntelliJ
+.idea/
+*.iml
+
+# Front : bibliothèques téléchargées et application construite
+node_modules/
+dist/
+
+# Back : fichiers compilés et aide générée par Spring
+target/
+HELP.md

@@ -1,0 +1,135 @@
+# Ilmarë, partie front (ilmare_front)
+
+Application React d'assistance personnelle, découpée en modules. Premier module :
+la musculation. Les données restent dans le navigateur (IndexedDB) : l'application fonctionne hors ligne.
+
+## Accueil et menu
+
+L'application s'ouvre sur l'accueil d'Ilmarë, qui liste les modules. Le menu en bas
+de l'écran permet de changer de module ; il est masqué pendant une séance.
+
+## Module musculation
+
+- **Accueil** : nouvelle séance (ou « Continuer la séance du jour » s'il y en a
+  déjà une aujourd'hui), historique, paramétrage.
+- **Séance** : choix du groupe (le groupe prévu ce jour est présélectionné) puis
+  de l'exercice ; saisie répétitions + poids ; séries de la séance précédente
+  affichées pour comparaison ; validation avec un temps de repos qui lance le
+  minuteur (il continue en négatif, en orange, une fois le repos dépassé).
+  Une seule séance par jour.
+- **Couleurs des séries** : chaque série est comparée à celle de même position
+  lors de la séance précédente. Vert : poids et répétitions égaux ou supérieurs.
+  Rouge : même poids, moins de répétitions.
+- **Historique** :
+  - onglet Séances : liste des séances (groupes, nombre d'exercices et de
+    séries, kg soulevés), puis détail d'une séance ;
+  - onglet Exercices : progression d'un exercice (meilleure série, volume,
+    flèches ↑ ↓ =), lignes dépliables et bouton « Afficher tout ».
+- **Paramétrage** : création et modification des groupes et des exercices
+  (blocs repliables), alerte de fin du minuteur (vibration, son, les deux ou
+  rien), sauvegarde.
+- **Sauvegarde** : export de toute la base dans un fichier
+  `muscu_app_AAAA-MM-JJ.json` et import de ce fichier (l'import remplace toutes
+  les données actuelles).
+
+## Lancer l'application sur le PC
+
+Il faut Node.js 20 ou plus (`node -v` pour vérifier).
+En local, l'application s'ouvre sur http://localhost:5173/projet_ilmare/.
+
+```
+cd ilmare_front
+npm install      # une seule fois : télécharge les bibliothèques dans node_modules
+npm run dev      # lance le serveur et ouvre l'application dans le navigateur
+```
+
+`Ctrl + C` dans le terminal arrête le serveur. Tant qu'il tourne, chaque
+fichier enregistré met la page à jour automatiquement.
+
+Attention : les données sont liées au navigateur et à l'adresse
+(http://localhost:5173, quel que soit le chemin). Un autre navigateur aura une base vide. Effacer les
+données de navigation efface aussi la base : pense à exporter régulièrement.
+
+Pour consulter la base sans l'application : F12, onglet « Application »
+(Chrome / Edge) ou « Stockage » (Firefox), puis IndexedDB › muscu_app
+(ancien nom de l'application, gardé pour ne pas perdre les données).
+
+## Déploiement (téléphone)
+
+L'application est une PWA : installable sur téléphone et utilisable hors ligne
+(plugin `vite-plugin-pwa`, configuré dans `vite.config.js`).
+
+- Hébergement gratuit sur **GitHub Pages** :
+  https://jeremylb2357.github.io/projet_ilmare/
+- Le workflow `.github/workflows/deploy_ilmare_front.yml` (à la racine du dépôt)
+  construit et publie seulement `ilmare_front`, à chaque push sur `master` qui
+  modifie ce dossier. Suivi dans l'onglet **Actions** du dépôt.
+- `base: '/projet_ilmare/'` dans `vite.config.js` : l'application est servie
+  dans un sous-dossier qui porte le nom du dépôt. À changer si le dépôt est
+  renommé.
+- Installation sur Android : ouvrir l'adresse dans Chrome, menu ⋮ ›
+  « Installer l'application ».
+- Les données du téléphone et du PC sont séparées : utiliser l'export / import
+  JSON pour les transférer.
+
+`npm run build` puis `npm run preview` permettent de tester sur le PC la version
+construite, avec le service worker (le mode `npm run dev` ne l'active pas).
+
+## Données
+
+| Table              | Champs                                                                 |
+| ------------------ | ---------------------------------------------------------------------- |
+| `muscle_groups`    | `id`, `name`, `preferred_day` (0 = dimanche … 6 = samedi, ou `null`)   |
+| `exercises`        | `id`, `name`, `muscle_group_id`, `min_sets`, `rest_times` (secondes)   |
+| `workout_sessions` | `id`, `date` (format ISO)                                              |
+| `exercise_sets`    | `id`, `workout_session_id`, `exercise_id`, `repetitions`, `weight`, `rest_time` |
+
+## Organisation du code
+
+```
+index.html                    page HTML qui charge l'application
+src/main.jsx                  point d'entrée : démarre React
+src/App.jsx                   affiche l'accueil ou le module choisi
+src/shared/                   commun à tous les modules
+  components/
+    Home_screen.jsx           accueil d'Ilmarë
+    App_menu.jsx              menu en bas de l'écran
+    Screen_header.jsx         en-tête d'un écran (retour + titre)
+  data/
+    database.js               structure de la base (toutes les tables)
+    use_live_data.js          lecture des données avec mise à jour automatique
+    backup.js                 export et import JSON
+    format.js                 affichage des poids, durées, volumes et dates
+  styles.css                  apparence
+src/modules/
+  module_list.js              liste des modules affichés
+  workout/                    module musculation
+    Workout_module.jsx        choisit l'écran du module à afficher
+    screens/                  un fichier par écran (accueil, séance, historique,
+                              paramétrage)
+    components/
+      Rest_timer.jsx          minuteur de repos
+    data/
+      queries.js              lecture et écriture des données
+      calculations.js         calculs (volume, meilleure série, comparaisons)
+      constants.js            temps de repos proposés
+      preferences.js          réglage de l'alerte du minuteur
+```
+
+Règle : un écran n'interroge jamais la base directement, il passe par le fichier
+`data/queries.js` de son module.
+
+Pour ajouter un module : créer son dossier dans `src/modules/`, ajouter une entrée
+dans `module_list.js`, déclarer ses tables dans `database.js` et les ajouter à la
+liste de `backup.js`.
+
+## Conventions
+
+- Identifiants en anglais, en minuscules avec « _ » (`save_exercise`).
+  Exception imposée par React : un composant commence par une majuscule
+  (`Home_screen`).
+- Commentaires en français.
+
+## Prochaines étapes
+
+- Module Magic, puis serveur Spring Boot et échanges entre le téléphone et le PC.

@@ -1,0 +1,58 @@
+# Déploie l'application Ilmarë (dossier ilmare_front) sur GitHub Pages.
+# Adresse finale : https://jeremylb2357.github.io/projet_ilmare/
+# Ce fichier doit rester à la racine du dépôt, dans .github/workflows/.
+name: deploy_ilmare_front
+
+on:
+  # Se lance à chaque push sur master qui modifie ilmare_front (ou ce fichier)
+  push:
+    branches: ['master']
+    paths:
+      - 'ilmare_front/**'
+      - '.github/workflows/deploy_ilmare_front.yml'
+  # Ajoute un bouton « Run workflow » dans l'onglet Actions pour le lancer à la main
+  workflow_dispatch:
+
+# Droits donnés au robot de GitHub : lire le code et publier sur Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un seul déploiement à la fois : un nouveau push annule celui en cours
+concurrency:
+  group: 'pages'
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    # Toutes les commandes « run » s'exécutent dans le dossier ilmare_front
+    defaults:
+      run:
+        working-directory: ilmare_front
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: 'npm'
+          cache-dependency-path: ilmare_front/package-lock.json
+      - name: Installer les bibliothèques
+        run: npm ci
+      - name: Construire l'application
+        run: npm run build
+      - name: Préparer GitHub Pages
+        uses: actions/configure-pages@v6
+      - name: Envoyer le dossier construit
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ilmare_front/dist
+      - name: Publier sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
