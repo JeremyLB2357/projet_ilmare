@@ -24,11 +24,12 @@ concurrency:
   group: 'pages'
   cancel-in-progress: true
 
+# Deux tâches séparées, chacune sur sa propre machine : construire, puis publier.
+# Dans une seule tâche, la publication partait trop vite après l'envoi du paquet et
+# échouait parfois avec « No artifacts named "github-pages" were found ».
+# Voir https://github.com/actions/deploy-pages/issues/451
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     # Toutes les commandes « run » s'exécutent dans le dossier ilmare_front
     defaults:
@@ -53,6 +54,15 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: ilmare_front/dist
+
+  deploy:
+    # Attend que la tâche build soit terminée avec succès
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Publier sur GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
