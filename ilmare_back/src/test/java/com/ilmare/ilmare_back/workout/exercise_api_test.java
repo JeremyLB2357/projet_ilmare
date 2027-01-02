@@ -8,30 +8,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.jayway.jsonpath.JsonPath;
-import jakarta.persistence.EntityManager;
+import com.ilmare.ilmare_back.shared.api_test_base;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import org.springframework.transaction.annotation.Transactional;
 
-// Teste l'API des groupes et des exercices, de la requête web jusqu'à PostgreSQL.
-// @Transactional sur un test : tout est annulé à la fin, la base de test reste vide.
-@SpringBootTest
-@AutoConfigureMockMvc
-@Transactional
-class exercise_api_test {
-
-    @Autowired
-    private MockMvc mock_mvc;
-
-    @Autowired
-    private EntityManager entity_manager;
+// Teste l'API des groupes et des exercices. « extends » : hérite des outils de la classe mère.
+class exercise_api_test extends api_test_base {
 
     @Test
     void creates_and_lists_groups_by_name() throws Exception {
@@ -65,8 +46,7 @@ class exercise_api_test {
     @Test
     void creates_and_updates_exercise() throws Exception {
         long group_id = create_group("{'name': 'Jambes'}");
-        long id = read_id(send(post("/api/exercises"), exercise_json("Squat", group_id, "[60, 90]"))
-                .andExpect(status().isCreated()));
+        long id = create_row("/api/exercises", exercise_json("Squat", group_id, "[60, 90]"));
 
         send(put("/api/exercises/" + id), exercise_json("Front squat", group_id, "[120]"))
                 .andExpect(status().isOk());
@@ -115,29 +95,11 @@ class exercise_api_test {
     // ---------- Outils des tests ----------
 
     private long create_group(String json) throws Exception {
-        return read_id(send(post("/api/muscle_groups"), json).andExpect(status().isCreated()));
+        return create_row("/api/muscle_groups", json);
     }
 
     private String exercise_json(String name, long group_id, String rest_times) {
         return "{'name': '%s', 'muscle_group_id': %d, 'min_sets': 3, 'rest_times': %s}"
                 .formatted(name, group_id, rest_times);
-    }
-
-    // Envoie du JSON. On l'écrit avec des apostrophes, plus lisibles que \" en Java.
-    private ResultActions send(MockHttpServletRequestBuilder request, String json) throws Exception {
-        return mock_mvc.perform(
-                request.contentType(MediaType.APPLICATION_JSON).content(json.replace('\'', '"')));
-    }
-
-    private long read_id(ResultActions result) throws Exception {
-        Number id = JsonPath.read(result.andReturn().getResponse().getContentAsString(), "$.id");
-        return id.longValue();
-    }
-
-    // Hibernate garde les objets en mémoire pendant la transaction : on écrit tout en
-    // base et on vide cette mémoire, pour que la lecture suivante vienne de PostgreSQL
-    private void reload_from_database() {
-        entity_manager.flush();
-        entity_manager.clear();
     }
 }
