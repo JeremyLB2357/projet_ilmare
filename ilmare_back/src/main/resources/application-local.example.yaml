@@ -1,0 +1,6 @@
+# Modèle : copier ce fichier sous le nom application-local.yaml (même dossier),
+# puis mettre le mot de passe choisi pour l'utilisateur PostgreSQL « ilmare ».
+# Garder les apostrophes autour du mot de passe.
+spring:
+  datasource:
+    password: 'mot_de_passe_a_remplacer'

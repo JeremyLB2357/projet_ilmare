@@ -1,0 +1,6 @@
+# Configuration ajoutée seulement pendant les tests. Un fichier placé dans « config »
+# passe avant application.yaml : tous les tests utilisent donc la base ilmare_test,
+# et jamais les vraies données.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ilmare_test

@@ -1,0 +1,28 @@
+# Configuration du serveur. Ce fichier est public (dépôt GitHub) :
+# le mot de passe est dans application-local.yaml, que Git ignore.
+
+spring:
+  application:
+    name: ilmare_back
+
+  config:
+    # Ajoute la configuration personnelle du PC (voir application-local.example.yaml)
+    import: classpath:application-local.yaml
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ilmare
+    username: ilmare
+
+  jpa:
+    hibernate:
+      # Hibernate vérifie au démarrage que les classes Java correspondent aux tables,
+      # mais ne modifie jamais la base : c'est le rôle des scripts Flyway.
+      ddl-auto: validate
+    # La connexion à la base est rendue dès que le service a fini son travail,
+    # sans attendre l'envoi de la réponse
+    open-in-view: false
+
+server:
+  port: 8080
+  # Le serveur n'accepte que les demandes venant de ce PC
+  address: 127.0.0.1

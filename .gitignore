@@ -9,6 +9,8 @@ dist/
 # Back : fichiers compilés et aide générée par Spring
 target/
 HELP.md
+# Mot de passe de la base de données
+application-local.yaml
 
 # Fichiers personnels : gardés sur le PC, jamais dans le dépôt public
 organisation.json
