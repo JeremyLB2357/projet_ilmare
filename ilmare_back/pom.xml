@@ -35,6 +35,12 @@
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 
+		<!-- Vérification des données reçues (@NotBlank, @Positive...) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+
 		<!-- Accès à la base : JPA (Hibernate) fait le lien entre classes et tables -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
